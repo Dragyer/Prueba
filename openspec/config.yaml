@@ -1,0 +1,10 @@
+schema: spec-driven
+
+context: |
+  Escribe todos los artefactos de OpenSpec (propuesta, specs, diseño y tareas) en español.
+  El código va en inglés: nombres de variables, funciones, clases, módulos, comentarios y mensajes de commit.
+  El proyecto es un gestor de carpetas que se usa por línea de comandos (CLI).
+  Ofrece un CRUD de carpetas: crear, borrar, renombrar y ver el contenido de una carpeta.
+  Solo tiene que funcionar en Linux: no hace falta compatibilidad con Windows ni macOS.
+  Todo lo que la herramienta crea, borra, renombra o lista debe estar dentro del directorio `carpetas`.
+  Ninguna operación puede leer ni modificar nada fuera de `carpetas`, tampoco mediante rutas con `..`, rutas absolutas o enlaces simbólicos.
