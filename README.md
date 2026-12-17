@@ -11,47 +11,24 @@ Todas las operaciones actúan dentro del directorio `carpetas/` de la raíz del 
 
 ## Uso
 
-### Crear una carpeta
-
 ```bash
-uv run prueba create fotos
+uv run prueba --help            # lista los comandos disponibles
+uv run prueba <comando> --help  # ayuda de un comando
 ```
 
-```
-Carpeta creada: carpetas/fotos
-```
-
-Las carpetas intermedias que falten se crean también:
-
-```bash
-uv run prueba create fotos/2024/verano
-```
-
-```
-Carpeta creada: carpetas/fotos/2024/verano
-```
-
-Si la carpeta ya existe, el comando avisa y no cambia nada:
-
-```bash
-uv run prueba create fotos
-```
-
-```
-Error: 'carpetas/fotos' ya existe.
-```
-
-Para ver la ayuda: `uv run prueba --help` o `uv run prueba create --help`.
+Cada comando está documentado en [docs/comandos/](docs/comandos/).
 
 ### Códigos de salida
 
 | Código | Significado |
 |---|---|
 | 0 | La operación se hizo correctamente. |
-| 1 | La operación falló (ruta no válida, la carpeta ya existe, enlace simbólico, permisos…). |
+| 1 | La operación falló (ruta no válida, no existe, ya existe, enlace simbólico, permisos…). |
 | 2 | Error de uso: falta un argumento o el comando no existe. |
 
-## Tests
+## Desarrollo
+
+Cada comando es un módulo de `src/prueba/commands/` que define `register(subparsers)`. La CLI los descubre sola, así que añadir un comando no obliga a tocar ningún archivo compartido. Ver la documentación de [src/prueba/commands/\_\_init\_\_.py](src/prueba/commands/__init__.py).
 
 ```bash
 uv run pytest

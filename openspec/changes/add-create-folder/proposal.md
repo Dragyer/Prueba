@@ -19,16 +19,15 @@ Fuera de alcance: borrar, renombrar y listar carpetas (serán cambios posteriore
 ## Capabilities
 
 ### New Capabilities
-- `folder-sandbox`: confinamiento de todas las operaciones al directorio `carpetas`. Cubre dónde está ese directorio, cómo se resuelven las rutas que da el usuario y qué rutas se rechazan. Lo reutilizarán borrar, renombrar y listar.
 - `folder-create`: creación de carpetas desde la CLI, incluidas las carpetas intermedias, el caso de una carpeta que ya existe, los mensajes y los códigos de salida.
 
 ### Modified Capabilities
 
-Ninguna: el proyecto todavía no tiene specs.
+Ninguna. El confinamiento a `carpetas` (`folder-sandbox`) y el comportamiento común de la CLI (`cli-interface`) se movieron al cambio `add-cli-base` de `dev`, del que depende este cambio.
 
 ## Impact
 
-- Código: `src/prueba/` pasa de un `__init__.py` vacío a tener el punto de entrada de la CLI y los módulos de validación de rutas y de creación.
+- Código: el comando vive en `src/prueba/commands/create.py`, que la CLI de la base descubre sola.
 - `pyproject.toml`: el comando `prueba = "prueba:main"` ya está declarado y se mantiene. La dependencia `requests` no hace falta para este cambio; no se toca.
 - Sistema de archivos: aparece el directorio `carpetas/` en la raíz del proyecto. Conviene añadirlo a `.gitignore`.
 - Tests: se añade una batería de tests (pytest como dependencia de desarrollo) que usa un directorio temporal en lugar del `carpetas` real.

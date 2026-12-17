@@ -52,3 +52,10 @@ El sistema MUST rechazar toda ruta en la que alguno de los elementos que ya exis
 #### Scenario: Enlace simbólico hacia fuera
 - **WHEN** existe `carpetas/atajo` como enlace simbólico a `/tmp` y el usuario indica la ruta `atajo/nueva`
 - **THEN** el sistema la rechaza, muestra un error en español y no crea nada en `/tmp`
+
+### Requirement: Rutas que no existen
+Cuando una operación necesita que una ruta exista y alguno de sus elementos no existe, el sistema MUST fallar indicando en español el primer elemento que falta, sin crear nada.
+
+#### Scenario: Falta una carpeta intermedia
+- **WHEN** existe `carpetas/fotos` pero no `carpetas/fotos/2024` y una operación necesita `fotos/2024/verano`
+- **THEN** el sistema muestra el error `'carpetas/fotos/2024' no existe.`, termina con código distinto de 0 y no crea nada

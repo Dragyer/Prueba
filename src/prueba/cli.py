@@ -1,12 +1,14 @@
 """Command line interface. All user-facing text is in Spanish."""
 
 import argparse
+import importlib
+import pkgutil
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
-from prueba import sandbox
+from prueba import commands, sandbox
 from prueba.errors import FolderManagerError
-from prueba.operations import create_folder
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -50,21 +52,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="Gestor de carpetas. Todas las operaciones actúan dentro del directorio carpetas.",
     )
     subparsers = parser.add_subparsers(dest="command", title="comandos", metavar="<comando>")
-
-    create_parser = subparsers.add_parser(
-        "create",
-        help="crea una carpeta dentro de carpetas",
-        description=(
-            "Crea una carpeta dentro de carpetas. "
-            "Las carpetas intermedias que falten también se crean."
-        ),
-    )
-    create_parser.add_argument(
-        "ruta",
-        help="ruta de la carpeta, relativa a carpetas (por ejemplo: fotos/2024/verano)",
-    )
-    create_parser.set_defaults(handler=_run_create)
-
+    for module in _command_modules():
+        module.register(subparsers)
     return parser
 
 
@@ -77,7 +66,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_USAGE
 
     try:
-        message = args.handler(args)
+        message = args.handler(args, _carpetas_dir())
     except FolderManagerError as error:
         print(f"Error: {error.message}", file=sys.stderr)
         return EXIT_ERROR
@@ -86,10 +75,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     return EXIT_OK
 
 
-def _carpetas_dir():
+def _command_modules():
+    """Every module of ``prueba.commands``, in alphabetical order."""
+    names = sorted(info.name for info in pkgutil.iter_modules(commands.__path__))
+    return [importlib.import_module(f"{commands.__name__}.{name}") for name in names]
+
+
+def _carpetas_dir() -> Path:
     return sandbox.carpetas_path(sandbox.find_project_root())
-
-
-def _run_create(args: argparse.Namespace) -> str:
-    created = create_folder(_carpetas_dir(), args.ruta)
-    return f"Carpeta creada: {created}"

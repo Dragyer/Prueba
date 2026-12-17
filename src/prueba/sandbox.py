@@ -15,6 +15,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from prueba.errors import (
+    FolderNotFoundError,
     InvalidPathError,
     NotADirectoryInPathError,
     OperationFailedError,
@@ -97,7 +98,8 @@ def open_path(
     """Walk ``segments`` below ``carpetas_fd`` and yield the final directory fd.
 
     Every segment is opened relative to the previous one with ``O_NOFOLLOW``.
-    With ``create_missing``, segments that do not exist are created on the way.
+    With ``create_missing``, segments that do not exist are created on the way;
+    otherwise a missing segment raises ``FolderNotFoundError``.
     The yielded descriptor (and every intermediate one) is closed on exit;
     ``carpetas_fd`` is left open for the caller.
     """
@@ -145,5 +147,7 @@ def _open_dir(name: str, *, dir_fd: int | None, shown: str) -> int:
             raise SymlinkNotAllowedError(shown) from error
         if error.errno == errno.ENOTDIR:
             raise NotADirectoryInPathError(shown) from error
+        if error.errno == errno.ENOENT and dir_fd is not None:
+            raise FolderNotFoundError(shown) from error
         raise OperationFailedError(shown, error) from error
 

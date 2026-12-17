@@ -28,6 +28,11 @@
 - [x] 5.1 Ejecutar `uv run pytest` completo y verificar que todos los tests pasan
 - [x] 5.2 Probar a mano desde otro directorio (por ejemplo, `cd /tmp && uv run --project /home/felipe/practica/prueba prueba create demo/a/b`) y verificar que la carpeta aparece en `carpetas/demo/a/b` de la raíz del proyecto y que `prueba create ../fuera` y `prueba create /tmp/x` fallan con código distinto de 0 sin crear nada
 
+## 6. Adaptación a la base de `dev`
+
+- [x] 6.1 Hacer merge de `dev` en `feature/create`, quedarse con la versión de `dev` de `cli.py`, `sandbox.py`, `errors.py` y sus tests, y mover `create_folder` a `src/prueba/commands/create.py` con su `register`, verificando que `uv run pytest` pasa
+- [x] 6.2 Pasar la documentación del comando a `docs/comandos/create.md` y quitar `specs/folder-sandbox` de este cambio (ahora está en `add-cli-base`), verificando que `openspec validate add-create-folder --strict` pasa
+
 ## Workflow follow-up
 
 - Archivar el cambio con `/openspec-archive-change` cuando esté implementado y revisado, para que `folder-sandbox` y `folder-create` pasen a `openspec/specs/`.

@@ -5,6 +5,7 @@ import pytest
 
 from prueba import sandbox
 from prueba.errors import (
+    FolderNotFoundError,
     InvalidPathError,
     NotADirectoryInPathError,
     ProjectRootNotFoundError,
@@ -169,3 +170,22 @@ def test_open_path_closes_its_descriptors(tmp_path):
                 pass
         after = set(os.listdir("/proc/self/fd"))
     assert before == after
+
+
+def test_missing_segment_raises_not_found(tmp_path):
+    base = tmp_path / "carpetas"
+    (base / "fotos").mkdir(parents=True)
+    with sandbox.open_carpetas(base) as fd:
+        with pytest.raises(FolderNotFoundError) as excinfo:
+            with sandbox.open_path(fd, ("fotos", "2024", "verano")):
+                pass
+    assert excinfo.value.message == "'carpetas/fotos/2024' no existe."
+    assert not (base / "fotos" / "2024").exists()
+
+
+def test_open_path_opens_existing_folder(tmp_path):
+    base = tmp_path / "carpetas"
+    (base / "fotos" / "2024").mkdir(parents=True)
+    with sandbox.open_carpetas(base) as fd:
+        with sandbox.open_path(fd, ("fotos", "2024")) as target_fd:
+            assert os.path.samestat(os.fstat(target_fd), os.stat(base / "fotos" / "2024"))

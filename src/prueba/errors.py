@@ -54,6 +54,14 @@ class AlreadyExistsError(FolderManagerError):
         self.display_path = display_path
 
 
+class FolderNotFoundError(FolderManagerError):
+    """A component of the path does not exist."""
+
+    def __init__(self, display_path: str) -> None:
+        super().__init__(f"'{display_path}' no existe.")
+        self.display_path = display_path
+
+
 class NotADirectoryInPathError(FolderManagerError):
     """A component of the path exists but is not a directory."""
 

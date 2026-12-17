@@ -1,5 +1,6 @@
-"""Folder operations. They raise ``FolderManagerError`` and never print."""
+"""``prueba create <ruta>``: create a folder (and missing parents) inside carpetas."""
 
+import argparse
 import os
 from pathlib import Path
 
@@ -30,3 +31,23 @@ def create_folder(base_dir: Path, user_path: str) -> str:
                 raise OperationFailedError(shown, error) from error
 
     return shown
+
+
+def register(subparsers: argparse._SubParsersAction) -> None:
+    parser = subparsers.add_parser(
+        "create",
+        help="crea una carpeta dentro de carpetas",
+        description=(
+            "Crea una carpeta dentro de carpetas. "
+            "Las carpetas intermedias que falten también se crean."
+        ),
+    )
+    parser.add_argument(
+        "ruta",
+        help="ruta de la carpeta, relativa a carpetas (por ejemplo: fotos/2024/verano)",
+    )
+    parser.set_defaults(handler=_handle)
+
+
+def _handle(args: argparse.Namespace, carpetas_dir: Path) -> str:
+    return f"Carpeta creada: {create_folder(carpetas_dir, args.ruta)}"

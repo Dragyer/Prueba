@@ -2,6 +2,8 @@
 
 ## Context
 
+> Nota: después de implementarlo, el confinamiento, la CLI y los errores se movieron a `dev` (cambio `add-cli-base`). El comando quedó en `src/prueba/commands/create.py`, con `create_folder` y `register`. El resto de este diseño sigue siendo válido.
+
 El paquete `src/prueba/` solo contiene un `__init__.py` vacío, y `pyproject.toml` ya declara el comando `prueba = "prueba:main"`. El proyecto usa uv, que instala el propio proyecto en modo editable dentro de `.venv`, y exige Python 3.15. Solo hay que soportar Linux.
 
 Este es el primer cambio del CRUD: lo que se decida aquí sobre la CLI, el confinamiento a `carpetas` y el manejo de errores lo heredarán borrar, renombrar y listar. Ver `proposal.md` y las specs `folder-sandbox` y `folder-create` para el comportamiento exigido.

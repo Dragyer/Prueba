@@ -1,12 +1,14 @@
 import pytest
 
+from prueba import cli, sandbox
+
 from prueba.errors import (
     AlreadyExistsError,
     InvalidPathError,
     NotADirectoryInPathError,
     SymlinkNotAllowedError,
 )
-from prueba.operations import create_folder
+from prueba.commands.create import create_folder
 
 
 @pytest.fixture
@@ -68,3 +70,59 @@ def test_invalid_path_does_not_create_carpetas(base):
     with pytest.raises(InvalidPathError):
         create_folder(base, "../fuera")
     assert not base.exists()
+
+
+# --- CLI ----------------------------------------------------------------------
+
+
+@pytest.fixture
+def project_root(tmp_path, monkeypatch):
+    monkeypatch.setattr(sandbox, "find_project_root", lambda: tmp_path)
+    return tmp_path
+
+
+def test_cli_create_prints_confirmation(project_root, capsys):
+    assert cli.main(["create", "fotos/2024"]) == cli.EXIT_OK
+    out, err = capsys.readouterr()
+    assert out == "Carpeta creada: carpetas/fotos/2024\n"
+    assert err == ""
+    assert (project_root / "carpetas" / "fotos" / "2024").is_dir()
+
+
+def test_cli_existing_folder_exits_with_error(project_root, capsys):
+    (project_root / "carpetas" / "fotos").mkdir(parents=True)
+    assert cli.main(["create", "fotos"]) == cli.EXIT_ERROR
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err == "Error: 'carpetas/fotos' ya existe.\n"
+
+
+@pytest.mark.parametrize("user_path", ["/tmp/x", "../fuera"])
+def test_cli_invalid_path_exits_with_error(project_root, capsys, user_path):
+    assert cli.main(["create", user_path]) == cli.EXIT_ERROR
+    _, err = capsys.readouterr()
+    assert err.startswith("Error: Ruta no válida")
+    assert not (project_root / "carpetas").exists()
+
+
+def test_cli_create_without_path_is_usage_error(capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(["create"])
+    assert excinfo.value.code == cli.EXIT_USAGE
+    _, err = capsys.readouterr()
+    assert "faltan los siguientes argumentos: ruta" in err
+
+
+def test_cli_create_help_is_in_spanish(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["create", "--help"])
+    out, _ = capsys.readouterr()
+    assert "uso: prueba create" in out
+    assert "Crea una carpeta dentro de carpetas" in out
+
+
+def test_create_is_listed_in_general_help(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    out, _ = capsys.readouterr()
+    assert "create" in out
